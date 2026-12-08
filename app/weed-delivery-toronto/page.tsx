@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import DeliveryContent from "../delivery/DeliveryContent";
+import { loadDeliveryCatalog } from "../delivery/loadDeliveryCatalog";
 import menu from "../delivery/delivery-menu.json";
 import { STORE_NAP } from "../lib/storeNap";
 import NearMeFaq from "../components/NearMeFaq";
@@ -12,7 +13,8 @@ export const metadata: Metadata = {
   alternates: { canonical: `${STORE_NAP.origin}/weed-delivery-toronto` },
 };
 
-export default function WeedDeliveryTorontoPage() {
+export default async function WeedDeliveryTorontoPage() {
+  const initialProducts = await loadDeliveryCatalog();
   const structuredData = [
     {
       "@context": "https://schema.org",
@@ -53,7 +55,7 @@ export default function WeedDeliveryTorontoPage() {
         type="application/ld+json"
         dangerouslySetInnerHTML={{ __html: JSON.stringify(structuredData).replace(/</g, "\\u003c") }}
       />
-      <DeliveryContent />
+      <DeliveryContent initialProducts={initialProducts} />
       <NearMeFaq id="delivery-near-me" q={nearMeFaq.delivery.q} a={nearMeFaq.delivery.a} />
     </>
   );

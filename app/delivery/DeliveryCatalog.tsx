@@ -5,6 +5,7 @@ import Link from "next/link";
 import { useCallback, useEffect, useMemo, useState } from "react";
 import menu from "./delivery-menu.json";
 import ProductDetailsDrawer from "./ProductDetailsDrawer";
+import { readDeliveryLastGood, resolveDeliveryMenu, writeDeliveryLastGood } from "./deliveryCatalog";
 import { deliveryTierRanges, tierRangeText } from "../lib/tierPriceRanges";
 
 type Option = { key: string; label: string; price: number };
@@ -90,8 +91,8 @@ function ProductPricing({ product }: { product: Product }) {
   );
 }
 
-export default function Catalog() {
-  const [products, setProducts] = useState<Product[]>(bundledProducts);
+export default function Catalog({ initialProducts }: { initialProducts?: unknown }) {
+  const [products, setProducts] = useState<Product[]>(Array.isArray(initialProducts) && initialProducts.length > 0 ? initialProducts as Product[] : bundledProducts);
   const [activeTier, setActiveTier] = useState<TierFilter>("ALL");
   const [search, setSearch] = useState("");
   const [selectedProduct, setSelectedProduct] = useState<Product | null>(null);
@@ -99,14 +100,31 @@ export default function Catalog() {
   useEffect(() => {
     const controller = new AbortController();
     fetch(`https://milestone-1-demo.vercel.app/api/catalog?store=${store.id}`, { signal: controller.signal })
-      .then((response) => response.ok ? response.json() : Promise.reject())
-      .then((payload) => {
-        if (Array.isArray(payload.products) && payload.products.length >= 50
-          && payload.products.every((product: Product) => product.publicProductId && product.tier && Array.isArray(product.images))) {
-          setProducts(payload.products);
+      .then(async (response) => {
+        let data: Record<string, unknown> | null = null;
+        try { data = await response.json() as Record<string, unknown>; } catch { data = null; }
+        return { status: response.status, data };
+      })
+      .then(({ status, data }) => {
+        const decided = resolveDeliveryMenu<Product>({
+          status,
+          data,
+          storeId: store.id,
+          snapshot: bundledProducts,
+          saved: readDeliveryLastGood<Product>(),
+        });
+        if (decided.source === "live" && decided.saved) {
+          writeDeliveryLastGood(decided.saved);
+          setProducts(decided.products);
+        } else if (decided.source === "saved") {
+          setProducts(decided.products);
         }
       })
-      .catch(() => {});
+      .catch((error: unknown) => {
+        if (error instanceof DOMException && error.name === "AbortError") return;
+        const saved = readDeliveryLastGood<Product>();
+        if (saved) setProducts(saved.products);
+      });
     return () => controller.abort();
   }, []);
 
@@ -139,7 +157,7 @@ export default function Catalog() {
         </section>
         <noscript>
           <ul>
-            {bundledProducts.map((product) => (
+            {products.map((product) => (
               <li key={product.publicProductId}>{product.name} — {product.tier}</li>
             ))}
           </ul>
