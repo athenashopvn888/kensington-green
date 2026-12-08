@@ -4,10 +4,14 @@ import DeliveryCatalog from "./DeliveryCatalog";
 import IdVerificationChat from "./IdVerificationChat";
 import "./delivery-experience.css";
 
-export default function DeliveryContent() {
+type DeliveryContentProps = {
+  initialProducts?: unknown;
+};
+
+export default function DeliveryContent({ initialProducts }: DeliveryContentProps) {
   return (
     <div className="qlc-delivery-scope">
-      <DeliveryCatalog />
+      <DeliveryCatalog initialProducts={initialProducts} />
       <IdVerificationChat />
     </div>
   );
