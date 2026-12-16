@@ -130,7 +130,16 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     },
   ];
 
-  return [...staticPages, ...tierPages, ...itemPages, ...flowerPages, ...itemDetailPages, ...resourcePages, ...curingGlossaryPage, ...plantLifeCyclePage, ...seoPages, ...guideIndex, ...guidePages, ...fleetArticlePages].filter(
+  const pinnerVsFattyPage: MetadataRoute.Sitemap = [
+    {
+      url: `${BASE}/resources/pinner-vs-fatty`,
+      lastModified: now,
+      changeFrequency: "monthly",
+      priority: 0.6,
+    },
+  ];
+
+  return [...staticPages, ...tierPages, ...itemPages, ...flowerPages, ...itemDetailPages, ...resourcePages, ...curingGlossaryPage, ...plantLifeCyclePage, ...pinnerVsFattyPage, ...seoPages, ...guideIndex, ...guidePages, ...fleetArticlePages].filter(
     (entry) => !isHiddenCigarettePathname(new URL(entry.url).pathname),
   );
 }
