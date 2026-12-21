@@ -3,17 +3,16 @@ import { cigarettePublicHeaders, reconcileSurfaceItems } from "../../lib/cigDeci
 import { getCigaretteSnapshot, toPublicCigaretteState } from "../../lib/cigaretteFeed";
 import { allFlowers, allItems } from "../../lib/products";
 import { SHOW_CIGARETTES } from "../../lib/showCigarettes";
-import { getTvData } from "../../lib/tvStock";
+import { getTvData } from "../../lib/fullPos";
 
 export const runtime = "nodejs";
 
-// Always run the handler. Upstream Apps Script reads are cached for ~300s
-// inside getTvData; this response itself is not cached (Cache-Control: no-store).
+// The server reads POS independently of the cigarette schedule.
 export const revalidate = 0;
 
 export async function GET(request: Request) {
   const type = new URL(request.url).searchParams.get("type") || "flowers";
-  const [{ body, headers }, cig] = await Promise.all([
+  const [{ body, headers, dataset }, cig] = await Promise.all([
     getTvData({
       type,
       staticFlowers: allFlowers,
@@ -29,7 +28,7 @@ export async function GET(request: Request) {
   });
 
   if (!published.tv && type === "items" && Array.isArray(body)) {
-    const filtered = reconcileSurfaceItems(body, body, false);
+    const filtered = reconcileSurfaceItems(dataset.items, [], false);
     return NextResponse.json(filtered, {
       headers: { ...headers, ...cigHeaders, "x-tv-data-item-count": String(filtered.length) },
     });
