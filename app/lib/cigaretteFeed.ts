@@ -8,7 +8,7 @@ import {
 } from "./cigDecision";
 import { allFlowers, allItems, type ItemProduct } from "./products";
 import { SHOW_CIGARETTES } from "./showCigarettes";
-import { getCigaretteDataset } from "./tvStock";
+import { getCigaretteDataset } from "./fullPos";
 
 export type CigaretteSnapshot = {
   web: CigaretteSurfaceDecision & { wording: CigaretteWording };
