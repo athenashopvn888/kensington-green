@@ -3,8 +3,8 @@
 import { useLayoutEffect, useRef } from "react";
 import { usePathname } from "next/navigation";
 import styles from "./SixRedLeafTopBanner.module.css";
+import { useSixRedLeafBannerConfig } from "./useSixRedLeafBannerConfig";
 
-const BANNER_HREF = "https://sixredleaf.com/delivery";
 const BANNER_ALT = "Native cigarette carton delivery Toronto - Six Red Leaf (Sponsored)";
 const BANNER_ARIA = "SixRedLeaf Smoke Shop - Native Smoke Delivery (Sponsored)";
 
@@ -79,12 +79,13 @@ function restoreCollapsedOffset(collapsed: ReturnType<typeof collapseFollowingHe
 }
 
 export default function SixRedLeafTopBanner() {
+  const srl = useSixRedLeafBannerConfig();
   const pathname = usePathname() || "/";
   const hideOnTv = isTvBoardPath(pathname);
   const bannerRef = useRef<HTMLElement>(null);
 
   useLayoutEffect(() => {
-    if (hideOnTv) return;
+    if (hideOnTv || !srl.visible) return;
     const banner = bannerRef.current;
     const nav = document.getElementById("main-nav");
     if (!banner) return;
@@ -129,9 +130,9 @@ export default function SixRedLeafTopBanner() {
       window.removeEventListener("resize", scheduleClearance);
       restoreCollapsedOffset(collapsed);
     };
-  }, [hideOnTv, pathname]);
+  }, [hideOnTv, pathname, srl.visible]);
 
-  if (hideOnTv) return null;
+  if (hideOnTv || !srl.visible) return null;
 
   return (
     <aside
@@ -143,7 +144,7 @@ export default function SixRedLeafTopBanner() {
     >
       <a
         className={styles.link}
-        href={BANNER_HREF}
+        href={srl.href}
         target="_blank"
         rel="sponsored noopener noreferrer"
         aria-label={BANNER_ARIA}
@@ -151,7 +152,7 @@ export default function SixRedLeafTopBanner() {
         {/* eslint-disable-next-line @next/next/no-img-element */}
         <img
           className={styles.desktop}
-          src="/images/sixredleaf-delivery-desktop.webp"
+          src={srl.desktopImage ?? "/images/sixredleaf-delivery-desktop.webp"}
           alt={BANNER_ALT}
           width={1440}
           height={480}
@@ -159,7 +160,7 @@ export default function SixRedLeafTopBanner() {
         {/* eslint-disable-next-line @next/next/no-img-element */}
         <img
           className={styles.mobile}
-          src="/images/sixredleaf-delivery-mobile.webp"
+          src={srl.mobileImage ?? "/images/sixredleaf-delivery-mobile.webp"}
           alt={BANNER_ALT}
           width={800}
           height={800}
