@@ -12,6 +12,7 @@ export function WeedDiscoveryModule() {
     { href: "/info/24-hour-weed-dispensary-dundas-west", title: "Open 24 Hours", text: "Plan a late-night or early-morning walk-in at the Dundas West storefront." },
     { href: "/weed-delivery-toronto", title: "Weed Delivery", text: "Review the separate neighbourhood delivery guide and its current service details." },
     ...(showCigarettes ? [{ href: "/info/native-cigarettes-dundas-west", title: "Native Cigarettes", text: "Read the Dundas West cigarette guide, then check the current menu before visiting." }] : []),
+    ...(showCigarettes ? [{ href: "/native-cigarettes-dundas-west", title: "Native Cigarettes Dundas West", text: "See sealed packs and cartons from the live Dundas West cigarette menu at 2257 Dundas St W." }] : []),
     { href: "/info/nicotine-vapes-dundas-west", title: "Nicotine Vapes", text: "Compare adult nicotine-vape formats and confirm current details in the category." },
     { href: "/visit", title: "Visit Kensington Green", text: "Find the address, phone, transit notes and parking guidance in one place." },
   ];
