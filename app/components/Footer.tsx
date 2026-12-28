@@ -79,6 +79,11 @@ export default function Footer() {
                   Native Cigarettes
                 </Link>
               ) : null}
+              {showCigarettes ? (
+                <Link href="/native-cigarettes-dundas-west">
+                  Native Cigarettes Dundas West
+                </Link>
+              ) : null}
               <Link href="/info/weed-store-near-dundas-west">
                 Dundas West Weed Store
               </Link>
