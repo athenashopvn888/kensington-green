@@ -1,5 +1,6 @@
 "use client";
 
+import SodDeliveryScript from "next/script";
 import Image from "next/image";
 import Link from "next/link";
 import { useCallback, useEffect, useMemo, useState } from "react";
@@ -217,6 +218,8 @@ export default function Catalog({ initialProducts }: { initialProducts?: unknown
             <li>The dispatcher confirms availability, delivery details, and next steps.</li>
           </ol>
         </section>
+        <div data-sod-nonflower-menu="KGR" />
+        <SodDeliveryScript src="https://milestone-1-demo.vercel.app/delivery-nonflower.js" strategy="afterInteractive" />
       </main>
       <ProductDetailsDrawer product={selectedProduct} storeName={store.displayName} onClose={closeDetails} pricing={selectedProduct ? <ProductPricing product={selectedProduct} /> : null} />
     </div>
